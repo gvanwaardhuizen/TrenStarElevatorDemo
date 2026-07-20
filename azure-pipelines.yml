@@ -1,0 +1,28 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main          # Change to your default branch, or use '*' for all branches
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- checkout: none
+
+- script: |
+    echo "Cloning Azure DevOps repo as mirror..."
+    git clone --mirror https://$(System.AccessToken)@dev.azure.com/{your-org}/{your-project}/_git/{your-repo-name} repo-mirror
+
+    cd repo-mirror
+
+    echo "Adding GitHub remote..."
+    git remote add github https://$(GITHUB_PAT)@github.com/{your-github-username}/{your-github-repo}.git
+
+    echo "Pushing mirror to GitHub..."
+    git push github --mirror
+  displayName: 'Mirror repository to GitHub'
+  env:
+    GITHUB_PAT: $(GitHubPAT)   # This will be a secret variable
