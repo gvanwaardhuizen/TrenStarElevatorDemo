@@ -4,7 +4,7 @@
 # https://aka.ms/yaml
 
 trigger:
-- main          # Change to your default branch, or use '*' for all branches
+- master          # Change to your default branch, or use '*' for all branches
 
 pool:
   vmImage: 'ubuntu-latest'
