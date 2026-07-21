@@ -1,1 +1,6 @@
-<Solution />
+<Solution>
+  <Project Path="TrenStarElevator.Application/TrenStarElevator.Application.csproj" />
+  <Project Path="TrenStarElevator.Console/TrenStarElevator.Console.csproj" />
+  <Project Path="TrenStarElevator.Domain/TrenStarElevator.Domain.csproj" />
+  <Project Path="TrenStarElevator.Tests/TrenStarElevator.Tests.csproj" />
+</Solution>
