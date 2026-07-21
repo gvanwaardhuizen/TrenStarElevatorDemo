@@ -14,7 +14,7 @@ steps:
 
 - script: |
     echo "Cloning Azure DevOps repo as mirror..."
-    git clone --mirror https://$(System.AccessToken)@dev.azure.com/{your-org}/{your-project}/_git/{your-repo-name} repo-mirror
+    git clone --mirror https://$(System.AccessToken)@dev.azure.com/FarmWorx/TrenStarElevatorDemo/_git/TrenStarElevatorDemo repo-mirror
 
     cd repo-mirror
 
