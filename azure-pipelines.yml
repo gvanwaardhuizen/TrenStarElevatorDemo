@@ -19,7 +19,7 @@ steps:
     cd repo-mirror
 
     echo "Adding GitHub remote..."
-    git remote add github https://$(GITHUB_PAT)@github.com/{your-github-username}/{your-github-repo}.git
+    git remote add github https://$(GITHUB_PAT)@github.com/gvanwaardhuizen/TrenStarElevatorDemo.git
 
     echo "Pushing mirror to GitHub..."
     git push github --mirror
