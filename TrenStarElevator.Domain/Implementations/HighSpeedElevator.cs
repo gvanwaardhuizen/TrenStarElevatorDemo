@@ -6,7 +6,7 @@ namespace TrenStarElevator.Domain.Implementations
         public override void MoveOneFloor()
         {
             base.MoveOneFloor();
-            if (Direction != Direction.IDLE && new Random().Next(0, 3) == 0)
+            if (Direction != Direction.Idle && new Random().Next(0, 3) == 0)
                 base.MoveOneFloor();
         }
     }

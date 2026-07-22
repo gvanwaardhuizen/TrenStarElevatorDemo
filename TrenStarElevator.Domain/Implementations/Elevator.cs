@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TrenStarElevator.Domain.Contracts;
+﻿using TrenStarElevator.Domain.Contracts;
 using TrenStarElevator.Domain.Enums;
+using System.Collections.Generic;
+
 
 namespace TrenStarElevator.Domain.Implementations
 {
@@ -22,16 +19,18 @@ namespace TrenStarElevator.Domain.Implementations
     {
         public int Id { get; } = id;
         public int CurrentFloor { get; private set; } = initialFloor;
-        public Direction Direction { get; private set; } = Direction.IDLE;
-        public bool IsMoving => Direction != Direction.IDLE;
+        public Direction Direction { get; private set; } = Direction.Idle;
+        public bool IsMoving => Direction != Direction.Idle;
         public int PassengerCount { get; private set; }
         public int MaxCapacity { get; } = maxCapacity;
 
+        // Private mutable collection (used internally for Add/Remove)
+        private readonly SortedSet<int> _stops = new();
+
         /// <summary>
-        /// Internal collection of floors this elevator needs to stop at.
-        /// Made internal to allow unit tests to inspect state.
+        /// Exposes the stops as read-only for testing and external inspection.
         /// </summary>
-        internal readonly SortedSet<int> Stops = new();
+        public IReadOnlyCollection<int> Stops => _stops;
 
         /// <summary>
         /// Adds a floor stop to the elevator's route.
@@ -43,10 +42,10 @@ namespace TrenStarElevator.Domain.Implementations
             if (floor == CurrentFloor || Stops.Contains(floor)) 
                 return;
 
-            Stops.Add(floor);
+            _stops.Add(floor);
 
-            if (Direction == Direction.IDLE)
-                Direction = floor > CurrentFloor ? Direction.UP : Direction.DOWN;
+            if (Direction == Direction.Idle)
+                Direction = floor > CurrentFloor ? Direction.Up : Direction.Down;
         }
 
         /// <summary>
@@ -57,7 +56,7 @@ namespace TrenStarElevator.Domain.Implementations
         {
             if (Stops.Count==0)
             {
-                Direction = Direction.IDLE;
+                Direction = Direction.Idle;
                 return;
             }
 
@@ -66,28 +65,24 @@ namespace TrenStarElevator.Domain.Implementations
             // Elevator has arrived at the target floor
             if (CurrentFloor == nextTarget)
             {
-                Stops.Remove(CurrentFloor);
-
-                // Simulate some passengers alighting (random for realism in simulation)
-                //PassengerCount = Math.Max(0, PassengerCount - new Random().Next(1, 3));
-
+                _stops.Remove(CurrentFloor);
+                PassengerCount = Math.Max(0, PassengerCount - new Random().Next(1, 3));
                 UpdateDirection();
                 return;
             }
 
             // Move one floor in the correct direction
             Direction = nextTarget > CurrentFloor 
-                ? Direction.UP 
-                : Direction.DOWN;
-
-            CurrentFloor += Direction == Direction.UP
+                ? Direction.Up 
+                : Direction.Down;
+            CurrentFloor += Direction == Direction.Up
                 ? 1
                 : -1;
 
             // Check if we arrived at a stop after moving
             if (Stops.Contains(CurrentFloor))
             {
-                Stops.Remove(CurrentFloor);
+                _stops.Remove(CurrentFloor);
                 PassengerCount=Math.Max(0, PassengerCount - new Random().Next(1, 3));
                 UpdateDirection();
             }
@@ -99,21 +94,21 @@ namespace TrenStarElevator.Domain.Implementations
         /// </summary>
         private int GetNextTarget()
         {
-            if (Stops.Count==0)
+            if (_stops.Count==0)
                 return CurrentFloor;
 
-            if (Direction==Direction.UP)
+            if (Direction==Direction.Up)
             {
-                var candidates = Stops.Where(f => f>=CurrentFloor);
+                var candidates = _stops.Where(f => f>=CurrentFloor);
                 return candidates.Any()
                     ? candidates.Min()
                     : Stops.Max();
             }
 
-            var downCandiates = Stops.Where(f => f<=CurrentFloor);
+            var downCandiates = _stops.Where(f => f<=CurrentFloor);
             return downCandiates.Any()
                 ? downCandiates.Max()
-                : Stops.Max();
+                : _stops.Max();
         }
 
         /// <summary>
@@ -122,23 +117,23 @@ namespace TrenStarElevator.Domain.Implementations
         /// </summary>
         private void UpdateDirection()
         {
-            if (Stops.Count==0)
+            if (_stops.Count == 0)
             {
-                Direction = Direction.IDLE;
+                Direction = Direction.Idle;
                 return;
             }
 
-            bool hasAbove = Stops.Any(f => f > CurrentFloor);
-            bool hasBelow = Stops.Any(f => f < CurrentFloor);
+            bool hasAbove = _stops.Any(f => f > CurrentFloor);
+            bool hasBelow = _stops.Any(f => f < CurrentFloor);
 
             if (hasAbove && !hasBelow)
-                Direction = Direction.UP;
+                Direction = Direction.Up;
             else if (hasBelow&& !hasAbove)
-                Direction = Direction.DOWN;
-            else if (hasAbove && hasBelow && Direction == Direction.IDLE)
+                Direction = Direction.Down;
+            else if (hasAbove && hasBelow && Direction == Direction.Idle)
                 Direction = hasAbove
-                    ? Direction.UP
-                    : Direction.DOWN;
+                    ? Direction.Up
+                    : Direction.Down;
         }
 
         /// <summary>
@@ -146,13 +141,18 @@ namespace TrenStarElevator.Domain.Implementations
         /// </summary>
         public string GetStatus()
         {
-            string dir = Direction == Direction.IDLE
-                ? "IDLE"
-                : Direction.ToString();
-            string moving = IsMoving
-                ? "MOVING"
+            string dirText = Direction switch
+            {
+                Direction.Idle => "Idle",
+                Direction.Up => "Up",
+                Direction.Down => "Down",
+                _ => Direction.ToString()
+            };
+
+            string movingText = IsMoving 
+                ? "MOVING" 
                 : "STOPPED";
-            return $"Elevator #{Id} | Floor: {CurrentFloor} | {dir} | {moving} | Passengers: {PassengerCount}/{MaxCapacity}";
+            return $"Elevator #{Id} | Floor: {CurrentFloor} | {dirText} | {movingText} | Passengers: {PassengerCount}/{MaxCapacity}";
         }
     }
 }

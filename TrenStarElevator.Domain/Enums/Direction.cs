@@ -2,8 +2,8 @@
 {
     public enum Direction
     {
-        IDLE,
-        UP,
-        DOWN
+        Idle,
+        Up,
+        Down
     }
 }
